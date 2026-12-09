@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>预产期与280天孕程月历</title>
+<style>
+  :root {
+    --ink:#3B322A; --ink2:#6E6152; --ink3:#A2937F;
+    --line:#EFE3D3; --line2:#E5D6C2;
+    --brand:#E8894A; --brand-deep:#D0712F; --brand-soft:#FCEBDC;
+    --pink:#E58BA2; --pink-deep:#C9607E; --pink-soft:#FBEAEE;
+    --green:#7FA97E; --green-deep:#5F8B5E; --green-soft:#EBF3EA;
+    --gold:#E9B949; --gold-deep:#B98A18; --gold-soft:#FFF6DE;
+    --blue:#6D9BB5; --blue-soft:#EAF2F6;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "PingFang SC","Microsoft YaHei","微软雅黑","Segoe UI",system-ui,sans-serif;
+    background:#FFFDF9; color:var(--ink); padding:16px 18px 14px; font-size:16px; line-height:1.75; }
+  .head { display:flex; align-items:center; gap:9px; flex-wrap:wrap; }
+  .head h2 { font-size:18px; line-height:1.4; }
+  .badge { font-size:12px; color:var(--gold-deep); background:var(--gold-soft); border:1px solid #EFDBA4; border-radius:999px; padding:1px 11px; }
+  .sub { font-size:13.5px; color:var(--ink2); margin-top:3px; }
+  .ctrl { display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin:10px 0 12px;
+    border-radius:12px; background:#fff; border:1px solid var(--line2); padding:10px 14px; }
+  .ctrl label { font-size:13.5px; color:var(--ink2); display:inline-flex; align-items:center; gap:7px; }
+  .ctrl input[type=date] { padding:4px 8px; border:1px solid var(--line2); border-radius:8px; font:inherit; font-size:14px; color:var(--ink); background:#FFFDF9; }
+  .edd { font-size:14px; font-weight:700; color:var(--pink-deep); }
+  .edd small { font-weight:400; color:var(--ink3); font-size:12px; }
+  .mrow { display:grid; grid-template-columns:118px repeat(28,1fr); gap:3px; align-items:center; margin-bottom:3px; }
+  @media (max-width:640px) { .mrow { grid-template-columns:86px repeat(28,1fr); gap:2px; } }
+  .mlab { font-size:11.5px; color:var(--ink2); line-height:1.35; text-align:right; padding-right:6px; }
+  .mlab b { color:var(--brand-deep); font-size:12px; }
+  .cell { height:22px; border-radius:5px; cursor:pointer; border:1px solid rgba(0,0,0,.04); }
+  .cell.edd { box-shadow:0 0 0 2px var(--pink-deep); }
+  .cell.sel { box-shadow:0 0 0 2px var(--ink); }
+  .panel { margin-top:12px; border-radius:14px; border:1px solid var(--line2); background:#fff; padding:12px 15px; font-size:13.5px; line-height:1.8; color:var(--ink2); }
+  .panel b { color:var(--brand-deep); }
+  .rule { border-radius:12px; padding:9px 13px; margin-top:10px; font-size:12.5px; line-height:1.7;
+    background:var(--blue-soft); border:1px solid #D7E4EC; color:#4A7288; }
+  .foot { margin-top:12px; font-size:12px; color:var(--ink3); line-height:1.8; border-top:1px dashed var(--line2); padding-top:8px; }
+</style>
+</head>
+<body>
+  <div class="head">
+    <h2>预产期与280天孕程月历</h2>
+    <span class="badge">教材校准版 · 逐日里程碑取自「胎宝宝大事记」</span>
+  </div>
+  <div class="sub">选择末次月经第一天，得到预产期，并在 10 个孕月 × 280 天的月历上逐日查看：每一格是孕期中的一天，按教材「胎宝宝大事记」逐周标注胎儿发育里程碑。点任意一格查看详情。</div>
+  <div class="ctrl">
+    <label>末次月经第一天 <input type="date" id="inp-date" value="2026-01-01"></label>
+    <span class="edd" id="edd-out"></span>
+  </div>
+  <div id="grid"></div>
+  <div class="panel" id="panel"></div>
+  <div class="rule"><b>推算规则（照录教材）：</b>①公式法——《协和专家教你完美备孕》p157 /《怀孕分娩》p244：「末次月经的月份减3或加9」（3月份及之前加9、3月份以后减3），「末次月经第1天日期加7，如果得数大于30，则用其减去30（预产期月份则随着加1）」；p157 同页注明「以上推算法仅针对经期为28天的孕妈妈。如果月经周期是35天，则预产期要推迟7天；月经周期是25天，则预产期要提前3天。以此类推」。②日历法——末次月经第1天向后数280天（主干书《备孕、怀孕、分娩、产后全程保健大百科》p110「第280天·第40周·临产」；《怀孕分娩》目录「280天孕期月历」）。两种算法结果可能相差1~2天（《协和专家教你完美备孕》p159 注：公式计算法按经期为28天的标准计算），本页并列展示，以日历法（280天）为主。</div>
+  <div class="foot">
+    内容依据：孕月划分（孕1月＝孕1~4周……孕10月＝孕37~40周）：《备孕、怀孕、分娩、产后全程保健大百科》第41、61、81页等各孕月章标题及第109~110页「胎宝宝大事记」表内孕月标注；逐周里程碑（第7天起每7天一条）逐字取自 beiyun p109-110「胎宝宝大事记」；预产期公式：xiehe p157 / yunqian p244；280天/40周：beiyun p110。页码为应用资产页号，与卡片出处一致。
+  </div>
+
+<script>
+(function () {
+  "use strict";
+  /* ================= 数据来源（逐字取自底稿） =================
+   * 里程碑（每7天一条）：beiyun_p109_text.md / beiyun_p110_text.md「胎宝宝大事记」
+   *   第84天底稿 OCR 为「上开始生成，胎儿的各个器官基本构建好了」，首词残缺，按「拿不准宁可省略」原则不收录。
+   * 孕月划分：beiyun p41「孕1~4周」、p61「孕5~8周」、p81「孕9~12周」等各孕月章标题＋p109-110 表内孕月标注。
+   * 预产期公式：xiehe_p157 / yunqian_p244（月份减3或加9；日期加7，大于30减30并月份加1）。
+   * 280天/40周：beiyun_p110「第40周 第280天 临产」。
+   * ======================================================== */
+  var MILE = {
+    7:"第7天 末次月经结束，排卵前期",
+    14:"第14天 排卵，卵子和精子结合，受精卵形成（月经中期）",
+    21:"第21天 受精卵植入子宫内膜，胚胎形成",
+    28:"第28天 大脑开始形成",
+    35:"第35天 眼睛、唇开始生成，心脏开始构建",
+    42:"第42天 手脚构建，通过B超可看到原始心管搏动",
+    49:"第49天 长耳朵，外生殖器可辨认，牙齿开始发育",
+    56:"第56天 可以称为胎儿了",
+    63:"第63天 胸、腹腔分开，眼肌形成，手指和脚趾都发育了，可以看到胎儿在动",
+    70:"第70天 90%的器官建立",
+    77:"第77天 胎儿生长速度加快，对外界刺激的反应增强",
+    91:"第91天 出现乳牙牙体，声带形成，手指纹和脚趾纹形成",
+    98:"第98天 宝宝胎心最快的时期，可以看出性别了",
+    105:"第105天 骨化速度加快",
+    112:"第112天 胃内开始产生胃液，肾脏开始产生尿液",
+    119:"第119天 心脏发育几乎完成，肘关节开始出现，听觉开始发育",
+    126:"第126天 出现呼吸运动，产生最原始意识",
+    133:"第133天 消化器官开始有功能",
+    140:"第140天 孕妈妈能感觉到胎动了",
+    147:"第147天 胎儿发育进入最后的完成阶段，鼻子、眼睛、眉毛和嘴巴的形状完成，可以经腹壁通过胎音听诊器听到胎心音",
+    154:"第154天 进入胎动期，肢体活动增加",
+    161:"第161天 准爸爸把耳朵紧贴孕妈妈腹壁就可以听到胎心搏动",
+    168:"第168天 皮肤出现褶皱，皮下附有较多的胎脂，肺血管开始发育",
+    175:"第175天 大脑沟回明显增多，对外界刺激更敏感，骨关节开始发育",
+    182:"第182天 孕妈妈可根据胎动判断胎宝宝在宫内的活动情况",
+    189:"第189天 有几乎和大人一样的脑沟和脑回，耳部神经网已经形成",
+    196:"第196天 胎宝宝会做梦了，眼睛可以自由闭合睁开了",
+    203:"第203天 呼吸系统发育基本成熟，宝宝开始有光感了，胎宝宝会转头寻光",
+    210:"第210天 如果是男宝宝，睾丸已经降入阴囊",
+    217:"第217天 胎宝宝会跟着光线移动他的头部或者伸手去摸光",
+    224:"第224天 胎位确定了，胎动频率和强度降低了",
+    231:"第231天 胎儿在不断生长着",
+    238:"第238天 胎宝宝的头部准备进入孕妈妈的骨盆",
+    245:"第245天 胎宝宝的头可能已经与孕妈妈的骨盆衔接了",
+    252:"第252天 孕妈妈感到胃部舒服些了，食量有所增加",
+    259:"第259天 为出生做好准备",
+    266:"第266天 准备离开孕妈妈的身体了",
+    273:"第273天 进入预产期",
+    280:"第280天 临产"
+  };
+  /* 孕月划分：孕N月＝第(4N-3)~4N周（beiyun 各孕月章标题：孕1~4周/5~8周/9~12周/…/37~40周） */
+  var MONTHS = ["孕1月（孕1~4周）","孕2月（孕5~8周）","孕3月（孕9~12周）","孕4月（孕13~16周）",
+    "孕5月（孕17~20周）","孕6月（孕21~24周）","孕7月（孕25~28周）","孕8月（孕29~32周）",
+    "孕9月（孕33~36周）","孕10月（孕37~40周）"];
+  var MCOLORS = ["#DFA8BC","#E9C06A","#E8A15C","#E8894A","#D0712F","#C9607E","#B0658F","#8E7BB5","#6D9BB5","#5F8B5E"];
+
+  var inpDate = document.getElementById("inp-date");
+  var eddOut = document.getElementById("edd-out");
+  var grid = document.getElementById("grid");
+  var panel = document.getElementById("panel");
+  var lmp = null, selDay = 0, eddCal = null;
+
+  function parseDate(s) {
+    var p = s.split("-");
+    return new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10));
+  }
+  function fmt(dt) { return dt.getFullYear() + "年" + (dt.getMonth() + 1) + "月" + dt.getDate() + "日"; }
+  function addDays(dt, n) { var d = new Date(dt.getTime()); d.setDate(d.getDate() + n); return d; }
+
+  /* 公式法（xiehe p157 / yunqian p244，照录原文的简化历法） */
+  function eddFormula(dt) {
+    var y = dt.getFullYear(), m = dt.getMonth() + 1, d = dt.getDate();
+    var my, mm;
+    if (m >= 4) { mm = m - 3; my = y + 1; } else { mm = m + 9; my = y; }
+    var dd = d + 7;
+    if (dd > 30) { dd = dd - 30; mm = mm + 1; if (mm > 12) { mm = 1; my = my + 1; } }
+    return new Date(my, mm - 1, dd);
+  }
+
+  function build() {
+    if (!lmp) return;
+    while (grid.firstChild) grid.removeChild(grid.firstChild);
+    var mi, wi, di, day, dcell, row, lab, date;
+    for (mi = 0; mi < 10; mi++) {
+      row = document.createElement("div");
+      row.className = "mrow";
+      lab = document.createElement("div");
+      lab.className = "mlab";
+      lab.innerHTML = "<b>" + MONTHS[mi].replace(/（.*/, "") + "</b><br>" + MONTHS[mi].replace(/^.*（/, "（");
+      row.appendChild(lab);
+      for (wi = 0; wi < 4; wi++) {
+        for (di = 0; di < 7; di++) {
+          day = mi * 28 + wi * 7 + di + 1;
+          dcell = document.createElement("div");
+          dcell.className = "cell";
+          dcell.style.background = MCOLORS[mi];
+          dcell.style.opacity = MILE[day] ? "1" : ".45";
+          dcell.title = "第" + day + "天（孕" + (mi + 1) + "月）· " + fmt(addDays(lmp, day - 1));
+          if (day === 280) dcell.classList.add("edd");
+          if (day === selDay) dcell.classList.add("sel");
+          (function (dd) {
+            dcell.addEventListener("click", function () { selDay = dd; build(); showDay(); });
+          })(day);
+          row.appendChild(dcell);
+        }
+      }
+      grid.appendChild(row);
+    }
+  }
+  function showDay() {
+    if (!lmp) return;
+    var d = selDay || 1;
+    var wk = Math.ceil(d / 7), mo = Math.ceil(wk / 4);
+    var date = addDays(lmp, d - 1);
+    var html = "<b>第 " + d + " 天 · 第 " + wk + " 周 · " + MONTHS[mo - 1] + "</b> · " + fmt(date);
+    if (MILE[d]) html += "<br>📌 " + MILE[d] + "<span style=\"color:#A2937F\">（主干书 beiyun p" + (d <= 140 ? "109" : "110") + "「胎宝宝大事记」）</span>";
+    else {
+      var near = d;
+      while (near <= 280 && !MILE[near]) near++;
+      html += "<br><span style=\"color:#A2937F\">本日无单独里程碑记载；下一个教材里程碑：" + (near <= 280 ? MILE[near] : "孕期已满280天") + "</span>";
+    }
+    if (d === 280) html += "<br> ✔ 第280天·第40周·临产（主干书 beiyun p110）";
+    panel.innerHTML = html;
+  }
+  function upd() {
+    lmp = parseDate(inpDate.value || "2026-01-01");
+    eddCal = addDays(lmp, 280);          /* 日历法：+280天（beiyun p110 第280天临产） */
+    var ef = eddFormula(lmp);            /* 公式法（xiehe p157 / yunqian p244） */
+    eddOut.innerHTML = "预产期（日历法·280天）：<span style=\"color:#C9607E\">" + fmt(eddCal) +
+      "</span><br><small>公式法（教材 月份±3/9、日期+7）：" + fmt(ef) +
+      "；两法可能相差1~2天（xiehe p159 注），以日历法为主</small>";
+    selDay = 0;
+    build();
+    panel.innerHTML = "<b>预产期（日历法·280天）：" + fmt(eddCal) + "</b>。月历共 10 个孕月 × 28 天 ＝ 280 天（第1天＝末次月经第一天），点任意一格查看当日孕周与教材里程碑。最右侧加亮格为第280天（临产，beiyun p110）。“推算出的预产期并不是真正的分娩日期，在预产期的前3周至后2周内分娩都算足月分娩。”（xiehe p157）";
+  }
+  inpDate.addEventListener("change", upd);
+  upd();
+
+  /* 高度回报（契约：{type:'dsh-anim-height', animId, h}，targetOrigin '*'） */
+  function post() {
+    try {
+      parent.postMessage({ type: "dsh-anim-height", animId: "anim-edd-280d",
+        h: Math.max(document.body.scrollHeight, document.documentElement.scrollHeight) }, "*");
+    } catch (e) { /* 非 iframe 环境忽略 */ }
+  }
+  window.addEventListener("load", post);
+  window.addEventListener("resize", post);
+  post();
+  setTimeout(post, 300);
+  setTimeout(post, 900);
+})();
+</script>
+</body>
+</html>

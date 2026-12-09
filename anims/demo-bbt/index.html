@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>基础体温曲线演示</title>
+<style>
+  :root { --ink:#3B322A; --ink2:#6E6152; --brand:#E8894A; --pink:#DE6E9E; --line:#EFE3D3; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif;
+    background: #FFFDF9; color: var(--ink); padding: 16px 18px 14px;
+    font-size: 14px; line-height: 1.7;
+  }
+  .head { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; margin-bottom: 4px; }
+  .head h2 { font-size: 16.5px; }
+  .badge { font-size: 11.5px; color: #8A6A1F; background: #FFF6DE; border: 1px solid #EFDBA4; border-radius: 999px; padding: 1px 10px; }
+  .legend { display: flex; gap: 14px; margin: 6px 0 10px; font-size: 12px; color: var(--ink2); flex-wrap: wrap; }
+  .legend i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+  .chart-wrap { position: relative; }
+  svg { display: block; width: 100%; height: auto; user-select: none; touch-action: none; cursor: ew-resize; }
+  .tip {
+    position: absolute; pointer-events: none; background: #fff; border: 1px solid #F0D9BE;
+    border-radius: 10px; padding: 7px 12px; font-size: 12px; line-height: 1.6; color: var(--ink);
+    box-shadow: 0 6px 18px rgba(126,86,45,.16); max-width: 250px; display: none; z-index: 5;
+  }
+  .tip b { color: #B05F1D; }
+  .foot { margin-top: 8px; font-size: 12px; color: #A2937F; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .foot .hint { background: #FCEBDC; border-radius: 999px; padding: 1px 11px; color: #B05F1D; }
+</style>
+</head>
+<body>
+  <div class="head">
+    <h2>基础体温（BBT）双相曲线 · 交互演示</h2>
+    <span class="badge">演示占位 · 内容将按教材校准</span>
+  </div>
+  <div class="legend">
+    <span><i style="background:#F2B368"></i>低温相（卵泡期）</span>
+    <span><i style="background:#DE6E9E"></i>排卵日（一过性低温）</span>
+    <span><i style="background:#E8894A"></i>高温相（黄体期）</span>
+    <span><i style="background:#B9A6D8"></i>月经期</span>
+  </div>
+  <div class="chart-wrap">
+    <svg id="bbt" viewBox="0 0 720 300" role="img" aria-label="基础体温双相曲线演示图，可左右拖动日期标记"></svg>
+    <div class="tip" id="tip"></div>
+  </div>
+  <div class="foot">
+    <span class="hint">拖动竖线（或用 ← → 方向键）查看每一天</span>
+    <span>演示数据为示意，非真实测量；判定标准以教材校准为准。</span>
+  </div>
+
+<script>
+(function () {
+  "use strict";
+  /* ---------- 演示数据：30 天双相曲线（示意） ---------- */
+  var temps = [];
+  for (var d = 1; d <= 30; d++) {
+    var t;
+    if (d <= 5)        t = 36.25 + Math.sin(d) * 0.04;          /* 月经期 低温 */
+    else if (d <= 12)  t = 36.35 + Math.sin(d * 1.7) * 0.05;    /* 卵泡期 低温相 */
+    else if (d === 13) t = 36.08;                                /* 排卵日 一过性下降 */
+    else if (d === 14) t = 36.55;                                /* 上升过渡 */
+    else if (d <= 27)  t = 36.82 + Math.sin(d * 1.3) * 0.06;     /* 黄体期 高温相 */
+    else               t = 36.55 + Math.sin(d) * 0.05;           /* 月经前回落 */
+    temps.push(Math.round(t * 100) / 100);
+  }
+  function phaseOf(d) {
+    if (d <= 5)  return { name: "月经期", color: "#B9A6D8",
+      note: "月经期体温偏低。行经期间坚持晨测有助于记录完整曲线（演示说明）。" };
+    if (d === 13) return { name: "排卵日", color: "#DE6E9E",
+      note: "排卵日常见一过性体温下降，随后次日明显升高。结合阴道黏液拉丝等观察更可靠（演示说明）。" };
+    if (d <= 12) return { name: "卵泡期（低温相）", color: "#F2B368",
+      note: "排卵前孕激素水平低，基础体温维持在低温相（演示约 36.1～36.4℃）。" };
+    if (d <= 27) return { name: "黄体期（高温相）", color: "#E8894A",
+      note: "排卵后孕激素升高，体温上升约 0.3～0.5℃ 并维持约两周，即双相曲线的高温相（演示说明）。" };
+    return { name: "月经前期", color: "#C9927E",
+      note: "高温相后体温回落，提示没有受孕、月经即将来潮（演示说明）。" };
+  }
+
+  /* ---------- 坐标系 ---------- */
+  var W = 720, H = 300, L = 46, R = 14, T = 18, B = 34;
+  var iw = W - L - R, ih = H - T - B;
+  var yMin = 36.0, yMax = 37.0;
+  function xOf(d) { return L + (d - 1) / 29 * iw; }
+  function yOf(t) { return T + (yMax - t) / (yMax - yMin) * ih; }
+
+  var NS = "http://www.w3.org/2000/svg";
+  var svg = document.getElementById("bbt");
+  function mk(tag, attrs) {
+    var n = document.createElementNS(NS, tag);
+    for (var k in attrs) n.setAttribute(k, attrs[k]);
+    return n;
+  }
+
+  /* 网格与坐标轴 */
+  var g;
+  for (g = 36.0; g <= 37.01; g += 0.2) {
+    svg.appendChild(mk("line", { x1: L, y1: yOf(g), x2: W - R, y2: yOf(g), stroke: "#F1E7D8", "stroke-width": 1 }));
+    var lbl = mk("text", { x: L - 7, y: yOf(g) + 4, "text-anchor": "end", "font-size": 10, fill: "#A2937F" });
+    lbl.textContent = g.toFixed(1) + "℃";
+    svg.appendChild(lbl);
+  }
+  for (g = 1; g <= 30; g++) {
+    if (!(g <= 5 || g % 5 === 0)) continue;
+    var xl = mk("text", { x: xOf(g), y: H - 12, "text-anchor": "middle", "font-size": 10, fill: "#A2937F" });
+    xl.textContent = "第" + g + "天";
+    svg.appendChild(xl);
+  }
+
+  /* 阶段底色带 */
+  var bands = [
+    { a: 1, b: 5, c: "rgba(185,166,216,.12)" },
+    { a: 6, b: 12, c: "rgba(242,179,104,.14)" },
+    { a: 13, b: 13, c: "rgba(222,110,158,.18)" },
+    { a: 14, b: 27, c: "rgba(232,137,74,.16)" },
+    { a: 28, b: 30, c: "rgba(201,146,126,.14)" }
+  ];
+  bands.forEach(function (bd) {
+    svg.appendChild(mk("rect", {
+      x: xOf(bd.a) - (bd.a > 1 ? iw / 58 : 0), y: T,
+      width: xOf(bd.b) - xOf(bd.a) + iw / 29, height: ih,
+      fill: bd.c
+    }));
+  });
+
+  /* 36.7 参考线（演示：低温/高温分界参考） */
+  svg.appendChild(mk("line", { x1: L, y1: yOf(36.7), x2: W - R, y2: yOf(36.7), stroke: "#E8C06A", "stroke-width": 1, "stroke-dasharray": "5 5", opacity: .8 }));
+  var ref = mk("text", { x: W - R, y: yOf(36.7) - 5, "text-anchor": "end", "font-size": 10, fill: "#B98A18" });
+  ref.textContent = "高温相参考（演示）";
+  svg.appendChild(ref);
+
+  /* 曲线 */
+  var pts = temps.map(function (t, i) { return xOf(i + 1) + "," + yOf(t); }).join(" ");
+  svg.appendChild(mk("polyline", { points: pts, fill: "none", stroke: "#E8894A", "stroke-width": 2.6, "stroke-linejoin": "round", "stroke-linecap": "round" }));
+  temps.forEach(function (t, i) {
+    svg.appendChild(mk("circle", { cx: xOf(i + 1), cy: yOf(t), r: 2.6, fill: phaseOf(i + 1).color, stroke: "#fff", "stroke-width": 1 }));
+  });
+
+  /* 可拖动标记 */
+  var marker = mk("line", { x1: xOf(13), y1: T, x2: xOf(13), y2: H - B, stroke: "#5B4A38", "stroke-width": 1.6, "stroke-dasharray": "3 3" });
+  var dot = mk("circle", { cx: xOf(13), cy: yOf(temps[12]), r: 6, fill: "#fff", stroke: "#E8894A", "stroke-width": 3 });
+  svg.appendChild(marker); svg.appendChild(dot);
+
+  var day = 13;
+  var tip = document.getElementById("tip");
+  function render() {
+    var x = xOf(day), y = yOf(temps[day - 1]);
+    marker.setAttribute("x1", x); marker.setAttribute("x2", x);
+    dot.setAttribute("cx", x); dot.setAttribute("cy", y);
+    var ph = phaseOf(day);
+    tip.innerHTML = "<b>第 " + day + " 天 · " + temps[day - 1].toFixed(2) + "℃</b><br>" +
+      "阶段：" + ph.name + "<br>" + ph.note;
+    tip.style.display = "block";
+    var wrap = svg.parentNode.getBoundingClientRect();
+    var sx = x / W * wrap.width;
+    var left = sx + 14;
+    if (left + 250 > wrap.width) left = sx - 264;
+    tip.style.left = left + "px";
+    tip.style.top = Math.max(4, (y / H * wrap.height) - 20) + "px";
+  }
+  function setDay(d) {
+    day = Math.max(1, Math.min(30, d));
+    render();
+  }
+
+  /* 指针拖动（鼠标 + 触摸） */
+  var dragging = false;
+  function dayFromEvent(e) {
+    var r = svg.getBoundingClientRect();
+    var x = (e.clientX - r.left) / r.width * W;
+    return Math.round((x - L) / iw * 29 + 1);
+  }
+  svg.addEventListener("pointerdown", function (e) { dragging = true; svg.setPointerCapture(e.pointerId); setDay(dayFromEvent(e)); });
+  svg.addEventListener("pointermove", function (e) { if (dragging) setDay(dayFromEvent(e)); });
+  svg.addEventListener("pointerup", function (e) { dragging = false; });
+  svg.addEventListener("pointercancel", function () { dragging = false; });
+  window.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowLeft") { setDay(day - 1); e.preventDefault(); }
+    if (e.key === "ArrowRight") { setDay(day + 1); e.preventDefault(); }
+  });
+
+  render();
+
+  /* ---------- 高度回报：postMessage(targetOrigin '*') ---------- */
+  function post() {
+    try {
+      parent.postMessage({ type: "dsh-anim-height", animId: "anim-demo-bbt", h: document.documentElement.scrollHeight }, "*");
+    } catch (e) { /* 非 iframe 环境忽略 */ }
+  }
+  window.addEventListener("load", post);
+  window.addEventListener("resize", post);
+  post();
+  setTimeout(post, 300);
+})();
+</script>
+</body>
+</html>

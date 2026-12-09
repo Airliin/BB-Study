@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>受精与着床：生命的第一周</title>
+<style>
+  :root {
+    --ink:#3B322A; --ink2:#6E6152; --ink3:#A2937F;
+    --line:#EFE3D3; --line2:#E5D6C2;
+    --brand:#E8894A; --brand-deep:#D0712F; --brand-soft:#FCEBDC;
+    --pink:#E58BA2; --pink-deep:#C9607E; --pink-soft:#FBEAEE;
+    --green:#7FA97E; --green-deep:#5F8B5E; --green-soft:#EBF3EA;
+    --gold:#E9B949; --gold-deep:#B98A18; --gold-soft:#FFF6DE;
+    --blue:#6D9BB5; --blue-soft:#EAF2F6;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "PingFang SC","Microsoft YaHei","微软雅黑","Segoe UI",system-ui,sans-serif;
+    background:#FFFDF9; color:var(--ink); padding:16px 18px 14px; font-size:16px; line-height:1.75; }
+  .head { display:flex; align-items:center; gap:9px; flex-wrap:wrap; }
+  .head h2 { font-size:18px; line-height:1.4; }
+  .badge { font-size:12px; color:var(--gold-deep); background:var(--gold-soft); border:1px solid #EFDBA4; border-radius:999px; padding:1px 11px; }
+  .sub { font-size:13.5px; color:var(--ink2); margin-top:3px; }
+  .steps { display:flex; gap:6px; margin:10px 0 8px; flex-wrap:wrap; }
+  .steps button { border:1px solid var(--line2); background:#fff; color:var(--ink2); border-radius:999px;
+    padding:4px 13px; font-size:12.5px; font-family:inherit; cursor:pointer; transition:all .15s ease; }
+  .steps button.on { background:var(--brand-soft); border-color:#F0D9BE; color:var(--brand-deep); font-weight:700; }
+  .toolbar { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:0 0 10px; }
+  .btn { border:1px solid var(--line2); background:#fff; color:var(--brand-deep); border-radius:999px;
+    padding:7px 16px; font-size:13.5px; font-weight:600; font-family:inherit; cursor:pointer; transition:all .15s ease; }
+  .btn:hover { background:var(--brand-soft); }
+  .btn-main { border:none; background:linear-gradient(135deg,#F09A55,#E8894A); color:#fff;
+    box-shadow:0 4px 12px rgba(232,137,74,.32); }
+  .btn-main.is-pausing { background:#FFFDF9; color:var(--brand-deep); border:1px solid var(--line2); box-shadow:none; }
+  .stepnow { margin-left:auto; font-size:13.5px; color:var(--brand-deep); background:var(--brand-soft); border-radius:999px; padding:3px 13px; font-weight:600; }
+  .scene-wrap { position:relative; }
+  svg { display:block; width:100%; height:auto; user-select:none; outline:none; }
+  .panel { margin-top:12px; border-radius:14px; border:1px solid var(--line2); background:#fff; padding:12px 15px; }
+  .panel h3 { font-size:15.5px; color:var(--brand-deep); margin-bottom:4px; }
+  .panel p { font-size:13.5px; line-height:1.8; color:var(--ink2); }
+  .src { display:inline-block; margin-top:6px; font-size:12px; color:var(--gold-deep); background:var(--gold-soft); border-radius:999px; padding:1px 11px; }
+  .conflict { margin-top:10px; border-radius:12px; padding:9px 13px; font-size:12.5px; line-height:1.7;
+    background:var(--blue-soft); border:1px solid #D7E4EC; color:#4A7288; }
+  .foot { margin-top:12px; font-size:12px; color:var(--ink3); line-height:1.8; border-top:1px dashed var(--line2); padding-top:8px; }
+</style>
+</head>
+<body>
+  <div class="head">
+    <h2>受精与着床：生命的第一周</h2>
+    <span class="badge">教材校准版 · 分段演示 · 逐段标注出处</span>
+  </div>
+  <div class="sub">从卵子排出到形成胚胎的全过程。点「上一步/下一步」分段查看，或点「自动播放」连续演示；每段时间与形态数据均取自教材底稿并标注页码。</div>
+  <div class="steps" id="steps"></div>
+  <div class="toolbar">
+    <button class="btn" id="btn-prev" type="button">◀ 上一步</button>
+    <button class="btn btn-main" id="btn-play" type="button">▶ 自动播放</button>
+    <button class="btn" id="btn-next" type="button">下一步 ▶</button>
+    <span class="stepnow" id="stepnow"></span>
+  </div>
+  <div class="scene-wrap">
+    <svg id="scene" viewBox="0 0 720 300" role="img" tabindex="0"
+      aria-label="受精与着床分段演示图：卵巢、输卵管、受精、细胞分裂、子宫着床、形成胚胎"></svg>
+  </div>
+  <div class="panel" id="panel"></div>
+  <div class="conflict">口径并列说明：①卵子寿命——《怀孕分娩》(yunqian) p28 作「卵子在被排出卵巢后，只有12～24小时的寿命」，《备孕随手查》(suishou) p12 作「卵子只能存活约48小时」，两书口径不同，画面正文取 yunqian（本卡主源），差异在此留痕。②一次射精精子总数——yunqian p28 作「2.5亿～5亿个」，主干书 beiyun p24 作「6000万～2亿个」，以主干书为主、yunqian 并列标注。</div>
+  <div class="foot">
+    内容依据：《备孕、怀孕、分娩、产后全程保健大百科》第24页「受孕的经过」（主干书，五段主文逐字取自底稿）、《怀孕分娩》第28页「受孕是个有趣的过程」、《备孕随手查》绪论第10~13页（精子有效受精时间约48小时、卵子存活约48小时、受精卵游向子宫着床）、《备孕、怀孕、分娩、产后全程保健大百科》第109页「胎宝宝大事记」（第21天受精卵植入子宫内膜）。页码为应用资产页号，与卡片出处一致。
+  </div>
+
+<script>
+(function () {
+  "use strict";
+  /* ================= 数据来源（逐字取自底稿） =================
+   * beiyun_p024_text.md「受孕的经过」五段：卵细胞诞生/精子生成/受精卵形成/受精卵着床/形成胚胎
+   * yunqian_p028_text.md：卵子12~24小时寿命；精子数2.5亿~5亿个；四五天后到达子宫腔着床；1变2、2变4、4变8
+   * suishou_p010：精子有效受精时间约48小时；suishou_p012：卵子只能存活约48小时；suishou_p013：受孕十多天后受精卵游向子宫着床
+   * beiyun_p109_text.md 胎宝宝大事记：第14天排卵受精卵形成；第21天受精卵植入子宫内膜，胚胎形成
+   * 精子数口径：主干书 beiyun p24（6000万~2亿个）为主，yunqian p28（2.5亿~5亿个）并列
+   * ======================================================== */
+  var STEPS = [
+    { key:"egg", title:"① 卵细胞诞生",
+      text:"卵细胞从卵巢排出，进入输卵管。卵子在被排出卵巢后，只有12～24小时的寿命，在这段时间里等待着与精子相遇。",
+      src:"主干书 beiyun p24「卵细胞诞生」· yunqian p28（卵子寿命）",
+      extra:"口径并列：suishou p12 作「卵子只能存活约48小时」（见下方口径说明）。" },
+    { key:"sperm", title:"② 精子生成",
+      text:"夫妻同房，一次射出的精液为2～6毫升，里面含有的精子数为6000万～2亿个。精子会在输卵管外侧的1/3处与卵子相遇。",
+      src:"主干书 beiyun p24「精子生成」",
+      extra:"口径并列：yunqian p28 同处作「2.5亿～5亿个」，以主干书为主（见下方口径说明）。" },
+    { key:"fert", title:"③ 受精卵形成",
+      text:"一个强壮的精子能“拔得头筹”，其头颈部会向卵子的中心方向移动，慢慢接近卵子的细胞核，融合为“受精卵”。",
+      src:"主干书 beiyun p24「受精卵形成」",
+      extra:"旁注：suishou p10「精子先生」的有效受精时间约48小时。" },
+    { key:"divide", title:"④ 分裂与运送",
+      text:"受精卵依靠着输卵管的蠕动和输卵管内部细纤毛的摆动，经过4～5天到达子宫腔内着床。受精卵在运行过程中细胞不断分裂、变化，即1个变2个，2个变4个，4个变8个……",
+      src:"主干书 beiyun p24「受精卵着床」· yunqian p28（四五天后到达子宫腔、细胞分裂）",
+      extra:"旁注：suishou p13「受孕十多天后，受精卵就开始慢慢游向子宫，并在此过程中快速分裂着」。" },
+    { key:"implant", title:"⑤ 着床",
+      text:"受精卵到达子宫腔内着床。教材「胎宝宝大事记」逐日记载：第14天排卵，卵子和精子结合，受精卵形成（月经中期）；第21天受精卵植入子宫内膜，胚胎形成。",
+      src:"主干书 beiyun p24「受精卵着床」· beiyun p109「胎宝宝大事记」（第14天/第21天）",
+      extra:"" },
+    { key:"embryo", title:"⑥ 形成胚胎",
+      text:"受精卵在运行过程中和着床后，细胞不断分裂、变化，最后就形成了胚胎。与此同时，子宫内膜也做好了一切准备，有疏松的温床和丰富的养料，准备迎接未来的胎宝宝。",
+      src:"主干书 beiyun p24「形成胚胎」",
+      extra:"" }
+  ];
+
+  var NS = "http://www.w3.org/2000/svg";
+  var svg = document.getElementById("scene");
+  var panel = document.getElementById("panel");
+  var stepnow = document.getElementById("stepnow");
+  var stepsBar = document.getElementById("steps");
+  var cur = 0;
+
+  function mk(tag, attrs, txt) {
+    var n = document.createElementNS(NS, tag);
+    for (var k in attrs) n.setAttribute(k, attrs[k]);
+    if (txt != null) n.textContent = txt;
+    return n;
+  }
+  function txt(x, y, s, size, fill, weight, anchor) {
+    return mk("text", { x: x, y: y, "font-size": size, fill: fill, "font-weight": weight || 400,
+      "text-anchor": anchor || "middle" }, s);
+  }
+  function circle(x, y, r, fill, stroke) {
+    return mk("circle", { cx: x, cy: y, r: r, fill: fill, stroke: stroke || "#fff", "stroke-width": 1.6 });
+  }
+  function sperm(x, y, ang, s) {
+    s = s || 1;
+    var g = mk("g", { transform: "translate(" + x + "," + y + ") rotate(" + ang + ") scale(" + s + ")" });
+    g.appendChild(mk("ellipse", { cx: 0, cy: 0, rx: 6, ry: 4.2, fill: "#6D9BB5" }));
+    g.appendChild(mk("path", { d: "M6 0 q7 -5 13 0 q7 5 13 0", fill: "none", stroke: "#6D9BB5", "stroke-width": 1.6 }));
+    return g;
+  }
+
+  /* 各分段场景绘制（左：卵巢；中：输卵管；右：子宫，同一张图上推进） */
+  function drawScene() {
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    var i;
+    /* 底图：卵巢、输卵管、子宫 */
+    svg.appendChild(mk("rect", { x: 0, y: 0, width: 720, height: 300, fill: "#FFFDF9" }));
+    /* 子宫（右） */
+    svg.appendChild(mk("path", { d: "M470 90 Q560 60 640 95 Q690 118 675 175 Q660 240 575 252 Q495 262 462 205 Q440 160 470 90 Z",
+      fill: "#FBEAEE", stroke: "#E58BA2", "stroke-width": 2.2 }));
+    svg.appendChild(txt(566, 285, "子宫", 12.5, "#C9607E", 600));
+    /* 输卵管（中） */
+    svg.appendChild(mk("path", { d: "M180 120 C280 80 380 95 470 105", fill: "none", stroke: "#E9C06A", "stroke-width": 12, "stroke-linecap": "round", opacity: .55 }));
+    svg.appendChild(mk("path", { d: "M180 190 C280 230 380 210 470 190", fill: "none", stroke: "#E9C06A", "stroke-width": 12, "stroke-linecap": "round", opacity: .55 }));
+    svg.appendChild(txt(320, 62, "输卵管", 12.5, "#B98A18", 600));
+    /* 卵巢（左） */
+    svg.appendChild(mk("ellipse", { cx: 120, cy: 155, rx: 56, ry: 72, fill: "#EBF3EA", stroke: "#7FA97E", "stroke-width": 2.2 }));
+    svg.appendChild(txt(120, 262, "卵巢", 12.5, "#5F8B5E", 600));
+
+    var k = STEPS[cur].key;
+    if (k === "egg") {
+      svg.appendChild(circle(120, 140, 15, "#F6C6A0", "#D0712F"));
+      svg.appendChild(txt(120, 145, "卵", 11, "#8A4B18", 700));
+      svg.appendChild(mk("path", { d: "M150 132 C230 105 330 112 400 128", fill: "none", stroke: "#D0712F", "stroke-width": 2, "stroke-dasharray": "5 4" }));
+      svg.appendChild(mk("path", { d: "M392 120 L408 129 L391 136 Z", fill: "#D0712F" }));
+      svg.appendChild(circle(150, 128, 9, "#F6C6A0", "#D0712F"));
+      svg.appendChild(txt(320, 245, "卵细胞从卵巢排出，进入输卵管", 13, "#6E6152", 600));
+    } else if (k === "sperm") {
+      for (i = 0; i < 9; i++) svg.appendChild(sperm(200 + i * 26, 130 + (i % 3) * 22, 0, .85));
+      svg.appendChild(circle(452, 145, 13, "#F6C6A0", "#D0712F"));
+      svg.appendChild(txt(320, 245, "一次射出的精液为2～6毫升（精子6000万～2亿个），在输卵管外侧1/3处与卵子相遇", 13, "#6E6152", 600));
+    } else if (k === "fert") {
+      svg.appendChild(circle(430, 150, 26, "#F6C6A0", "#D0712F"));
+      svg.appendChild(circle(430, 150, 10, "#FDE7D2", "#D0712F"));
+      svg.appendChild(sperm(384, 142, 12, 1.15));
+      svg.appendChild(txt(430, 205, "受精卵", 12, "#C9607E", 700));
+      svg.appendChild(txt(320, 245, "一个强壮的精子“拔得头筹”，头颈部与卵子的细胞核融合为“受精卵”", 13, "#6E6152", 600));
+    } else if (k === "divide") {
+      var cells = [[420, 150], [452, 142], [486, 152], [470, 126], [505, 140], [512, 168], [487, 178], [452, 172]];
+      for (i = 0; i < cells.length; i++) svg.appendChild(circle(cells[i][0], cells[i][1], 8.5, "#F6C6A0", "#D0712F"));
+      svg.appendChild(circle(408, 172, 11, "#FDE7D2", "#D0712F"));
+      svg.appendChild(mk("path", { d: "M380 155 C400 150 415 152 430 158", fill: "none", stroke: "#D0712F", "stroke-width": 2, "stroke-dasharray": "5 4" }));
+      svg.appendChild(txt(320, 245, "受精卵依靠输卵管蠕动与纤毛摆动，经4～5天到达子宫腔；细胞不断分裂（1变2、2变4、4变8……）", 13, "#6E6152", 600));
+    } else if (k === "implant") {
+      svg.appendChild(mk("path", { d: "M480 120 Q566 100 645 130", fill: "none", stroke: "#E58BA2", "stroke-width": 2, opacity: .0 }));
+      svg.appendChild(mk("path", { d: "M470 120 C520 112 600 112 655 130", fill: "none", stroke: "#E58BA2", "stroke-width": 9, opacity: .35, "stroke-linecap": "round" }));
+      svg.appendChild(mk("ellipse", { cx: 566, cy: 180, rx: 74, ry: 52, fill: "#FDE7D2", stroke: "#E58BA2", "stroke-width": 2 }));
+      svg.appendChild(circle(566, 172, 10, "#F6C6A0", "#D0712F"));
+      svg.appendChild(mk("path", { d: "M556 184 L576 184 L566 196 Z", fill: "#C9607E" }));
+      svg.appendChild(txt(566, 245, "第14天 排卵·受精卵形成 → 第21天 受精卵植入子宫内膜，胚胎形成", 13, "#C9607E", 700));
+    } else {
+      svg.appendChild(mk("ellipse", { cx: 566, cy: 180, rx: 80, ry: 56, fill: "#FDE7D2", stroke: "#E58BA2", "stroke-width": 2 }));
+      svg.appendChild(mk("ellipse", { cx: 566, cy: 176, rx: 26, ry: 20, fill: "#F6C6A0", stroke: "#D0712F", "stroke-width": 1.8 }));
+      svg.appendChild(mk("ellipse", { cx: 566, cy: 176, rx: 12, ry: 9, fill: "#FBEAEE", stroke: "#D0712F", "stroke-width": 1.4 }));
+      svg.appendChild(txt(566, 245, "形成胚胎：子宫内膜做好准备，迎接未来的胎宝宝", 13, "#6E6152", 600));
+    }
+    /* 进度条 */
+    for (i = 0; i < STEPS.length; i++) {
+      svg.appendChild(mk("rect", { x: 250 + i * 40, y: 8, width: 32, height: 5, rx: 2.5,
+        fill: i <= cur ? "#E8894A" : "#EFE3D3" }));
+    }
+  }
+
+  function render() {
+    drawScene();
+    var s = STEPS[cur];
+    panel.innerHTML = "<h3>" + s.title + "</h3><p>" + s.text + "</p>" +
+      "<span class=\"src\">出处：" + s.src + "</span>" +
+      (s.extra ? "<p style=\"margin-top:6px;font-size:12.5px;color:#4A7288\">" + s.extra + "</p>" : "");
+    stepnow.textContent = "第 " + (cur + 1) + " / " + STEPS.length + " 步 · " + s.title.replace(/^[①②③④⑤⑥]\s*/, "");
+    var btns = stepsBar.querySelectorAll("button");
+    for (var i = 0; i < btns.length; i++) btns[i].className = (i === cur ? "on" : "");
+  }
+  function setStep(i, fromPlay) {
+    cur = Math.max(0, Math.min(STEPS.length - 1, i));
+    if (!fromPlay && playing) stopPlay();
+    render();
+  }
+
+  var stepsBarEl = stepsBar;
+  STEPS.forEach(function (s, i) {
+    var b = document.createElement("button");
+    b.type = "button"; b.textContent = s.title;
+    b.addEventListener("click", function () { setStep(i); });
+    stepsBarEl.appendChild(b);
+  });
+  document.getElementById("btn-prev").addEventListener("click", function () { setStep(cur - 1); });
+  document.getElementById("btn-next").addEventListener("click", function () { setStep(cur + 1); });
+  svg.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowLeft") { setStep(cur - 1); e.preventDefault(); }
+    else if (e.key === "ArrowRight") { setStep(cur + 1); e.preventDefault(); }
+  });
+
+  var btnPlay = document.getElementById("btn-play");
+  var playTimer = null, playing = false;
+  function stopPlay() {
+    if (playTimer) { clearInterval(playTimer); playTimer = null; }
+    playing = false;
+    btnPlay.textContent = "▶ 自动播放";
+    btnPlay.classList.remove("is-pausing");
+  }
+  btnPlay.addEventListener("click", function () {
+    if (playing) { stopPlay(); return; }
+    if (cur >= STEPS.length - 1) cur = 0;
+    playing = true;
+    btnPlay.textContent = "⏸ 暂停";
+    btnPlay.classList.add("is-pausing");
+    render();
+    playTimer = setInterval(function () {
+      if (cur >= STEPS.length - 1) { stopPlay(); return; }
+      setStep(cur + 1, true);
+    }, 2600);
+  });
+
+  render();
+
+  /* 高度回报（契约：{type:'dsh-anim-height', animId, h}，targetOrigin '*'） */
+  function post() {
+    try {
+      parent.postMessage({ type: "dsh-anim-height", animId: "anim-fertilization",
+        h: Math.max(document.body.scrollHeight, document.documentElement.scrollHeight) }, "*");
+    } catch (e) { /* 非 iframe 环境忽略 */ }
+  }
+  window.addEventListener("load", post);
+  window.addEventListener("resize", post);
+  post();
+  setTimeout(post, 300);
+  setTimeout(post, 900);
+})();
+</script>
+</body>
+</html>
